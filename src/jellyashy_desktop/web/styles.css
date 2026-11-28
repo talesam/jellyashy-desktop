@@ -167,6 +167,17 @@ html[data-glass="real"] .panel {
 }
 .input::placeholder { color: var(--faint); }
 .input:focus { border-color: var(--accent); }
+.input-box { display: block; position: relative; }
+/* Room for the password's eye. */
+.input-box .input:not(:last-child) { padding-right: 5rem; }
+.input-eye {
+  position: absolute; top: 0.4rem; right: 0.4rem; width: 3.4rem; height: 3.4rem; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); cursor: pointer;
+}
+.input-eye .icon { width: 2.2rem; height: 2.2rem; }
+.input-eye:hover { color: var(--fg); }
+.input-eye:focus { background: var(--fg); color: var(--bg); }
 
 .row {
   display: flex; align-items: center; width: 100%; box-sizing: border-box; min-height: 4.4rem;
@@ -362,6 +373,9 @@ html[data-glass="real"] .panel {
 .person-text { margin-left: 3rem; max-width: 80rem; }
 .person-text h1 { font-size: 3.4rem; margin-bottom: 0.6rem; }
 .person-bio { font-size: 1.3rem; line-height: 1.5; color: var(--fg-2); margin-top: 1rem; max-height: 11.7rem; overflow: hidden; }
+/* In the flow, unlike .hero-actions: here the button sits under the biography. */
+.person-actions { display: flex; margin-top: 1.4rem; }
+.person-actions .btn { margin-right: 1rem; }
 
 /* ---- library grid ------------------------------------------------------------ */
 
@@ -899,6 +913,11 @@ html.touch .skip-btn { right: 2rem; bottom: 6rem; }
 html.touch .upnext { right: 1.6rem; bottom: 2rem; left: 1.6rem; }
 html.touch .upnext-thumb { width: 14rem; height: 7.9rem; }
 html.touch .upnext-text { width: auto; flex: 1; }
+/* A phone on its side has the room for the TV's card, at the right: the picture stays in view. */
+@media (orientation: landscape) {
+  html.touch .upnext { left: auto; max-width: 62%; }
+  html.touch .upnext-text { flex: 0 1 auto; }
+}
 html.touch .still, html.touch .player-error { width: calc(100% - 3.2rem); left: 1.6rem; margin-left: 0; }
 
 /* Home carousel, phone held upright: the picture on top, the text and
