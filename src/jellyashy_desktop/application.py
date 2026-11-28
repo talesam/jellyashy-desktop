@@ -8,9 +8,9 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from . import APP_ID, APP_NAME
 
-# A translucent window: the night tile of the logo, a little see-through,
-# with a champagne glow up right and a cool one down left. The page above
-# it is transparent (styles.css, html.platform-linux); a video covers it.
+# Behind the video: the night tile of the logo, a little see-through, with
+# a champagne glow up right and a cool one down left. It shows while a video
+# loads; the page covers it otherwise (window.py, _show_video).
 _CSS = b"""
 window.jellyashy-window { background: transparent; }
 .jellyashy-backdrop {
