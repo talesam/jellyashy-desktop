@@ -15,11 +15,6 @@ from .remote import Remotes
 WEB_DIR = Path(__file__).parent / "web"
 # How often the page learns the position while a video is open.
 _STATUS_MS = 250
-# WebKitGTK 2.54 repaints only what changed and leaves the rest of a
-# transparent view see-through, so the view is transparent only while mpv
-# shows behind it.
-_OPAQUE = Gdk.RGBA(red=0, green=0, blue=0, alpha=1)
-_CLEAR = Gdk.RGBA(red=0, green=0, blue=0, alpha=0)
 
 
 def data_dir() -> Path:
@@ -140,7 +135,8 @@ class JellyAshyWindow(Adw.ApplicationWindow):
         settings.set_enable_back_forward_navigation_gestures(False)
         # The wheel and the touchpad glide (the lists scroll natively).
         settings.set_enable_smooth_scrolling(True)
-        web.set_background_color(_OPAQUE)
+        # Transparent: the video shows through while one plays.
+        web.set_background_color(Gdk.RGBA(red=0, green=0, blue=0, alpha=0))
         web.connect("decide-policy", self._on_policy)
         web.connect("create", self._on_create)
         web.connect("context-menu", lambda *_: not os.environ.get("JELLYASHY_DEVTOOLS"))
@@ -179,10 +175,6 @@ class JellyAshyWindow(Adw.ApplicationWindow):
 
     # ---- the page's calls ---------------------------------------------------
 
-    def _show_video(self, visible: bool) -> None:
-        self.video.set_visible(visible)
-        self.web.set_background_color(_CLEAR if visible else _OPAQUE)
-
     def _on_message(self, _content, value) -> None:
         command = bridge.parse_message(value.to_string())
         if command is None:
@@ -196,7 +188,7 @@ class JellyAshyWindow(Adw.ApplicationWindow):
                 # A TV plays it: the window only keeps the controls.
                 meta = load.extra.get("cast") or {}
                 self.video.stop()
-                self._show_video(False)
+                self.video.set_visible(False)
                 self._casting = True
                 self.remotes.load(load.url, str(meta.get("title") or ""), load.start, str(meta.get("image") or ""))
                 self._start_remote_status()
@@ -204,7 +196,7 @@ class JellyAshyWindow(Adw.ApplicationWindow):
             if self._casting:
                 self._casting = False
                 self.remotes.stop()
-            self._show_video(True)
+            self.video.set_visible(True)
             self.video.load(load.url, load.start, load.user_agent)
             self._start_status()
         elif cmd == "stop":
@@ -213,7 +205,7 @@ class JellyAshyWindow(Adw.ApplicationWindow):
                 self.remotes.stop()
                 self._stop_remote_status()
             self.video.stop()
-            self._show_video(False)
+            self.video.set_visible(False)
             self._stop_status()
         elif cmd == "play":
             (self.remotes if self._casting else self.video).play()

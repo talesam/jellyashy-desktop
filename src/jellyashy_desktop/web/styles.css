@@ -982,10 +982,12 @@ html.platform-linux .cast-corner { top: 5rem; right: 1.8rem; }
 .cast-text .icon { color: var(--accent); margin-bottom: 1rem; }
 
 /* ---- the Linux app (jellyashy-desktop) ----------------------------------------
-   The page is opaque, as on the TVs: WebKitGTK 2.54 repaints only what
-   changed and leaves the rest of a transparent view see-through. Its title
-   bar is drawn over the page (window buttons at the top right, ~40 px): the
-   logo sits on that line, and what is clickable at the top keeps clear of it. */
+   A translucent window: the page lets the window's own tinted background
+   through. Its title bar is drawn over the page (window buttons at the top
+   right, ~40 px): the logo sits on that line, and what is clickable at the
+   top keeps clear of it. */
+html.platform-linux, html.platform-linux body { background: transparent; }
+html.platform-linux .ambient-veil { background: radial-gradient(120% 90% at 70% 0%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 78%); }
 html.platform-linux .sidebar { padding-top: 0.4rem; }
 html.platform-linux .side-brand { margin-bottom: 5.2rem; }
 /* The back arrow sits on the title bar's line, at its left end (the window
