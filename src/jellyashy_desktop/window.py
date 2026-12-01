@@ -47,6 +47,8 @@ class JellyAshyWindow(Adw.ApplicationWindow):
     def __init__(self, app: Adw.Application):
         super().__init__(application=app, title=APP_NAME)
         self.set_default_size(1280, 720)
+        # The page scales with the window's width, like a TV: narrower, its text can't be read.
+        self.set_size_request(800, 450)
         self.add_css_class("jellyashy-window")
         self._status_source = 0
         self._inhibit = 0
