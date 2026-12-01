@@ -692,6 +692,9 @@ html[data-glass="real"] .sidebar.open .side-panel {
 }
 .skip-btn .icon { margin-right: 0.8rem; }
 .with-panel .skip-btn { bottom: 18rem; }
+.skip-row { display: flex; justify-content: flex-end; margin-bottom: 1.6rem; }
+.skip-row .skip-btn { position: static; }
+.skip-btn:focus { background: #fff; border-color: #fff; color: #111; }
 
 /* Menus over the video: audio & subtitles side by side, speed, episodes. */
 .player-menu-box { position: absolute; right: 4.5rem; bottom: 16rem; max-height: 46rem; padding: 1.4rem; display: flex; background: rgba(15, 17, 24, 0.94); }
