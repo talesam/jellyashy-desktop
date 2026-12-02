@@ -49,3 +49,12 @@ def test_fullscreen_is_a_command():
     # The F key (bridge shim) asks the window for full screen.
     assert bridge.parse_message('{"cmd": "fullscreen"}').cmd == "fullscreen"
     assert "fullscreen" in bridge.shim({})
+
+
+def test_parse_pip_needs_every_label():
+    texts = {k: k.upper() for k in bridge.PIP_TEXTS}
+    assert bridge.parse_pip(json.dumps({**texts, "extra": "x"})) == texts
+    assert bridge.parse_pip(json.dumps({**texts, "title": 3})) is None
+    assert bridge.parse_pip(json.dumps({k: v for k, v in texts.items() if k != "back"})) is None
+    assert bridge.parse_pip("{broken") is None
+    assert bridge.parse_message('{"cmd": "pip", "arg": "{}"}').cmd == "pip"

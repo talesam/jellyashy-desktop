@@ -8,7 +8,7 @@ from pathlib import Path
 
 from gi.repository import Adw, Gdk, GLib, Gtk, WebKit
 
-from . import APP_NAME, APP_VERSION, bridge
+from . import APP_NAME, APP_VERSION, bridge, pip
 from .player import VideoView
 from .remote import Remotes
 
@@ -35,6 +35,7 @@ def device_info() -> dict:
         "hevc": True,
         "ac3": True,
         "sdk": 0,
+        "pip": True,
     }
 
 
@@ -59,6 +60,7 @@ class JellyAshyWindow(Adw.ApplicationWindow):
         # TVs the videos can go to (Chromecast, DLNA): the page's TV button.
         self.remotes = Remotes(self._on_remote_event)
         self._casting = False
+        self._pip: pip.PipWindow | None = None
         self._devices_source = 0
         self._remote_status_source = 0
         self.video.set_visible(False)
@@ -71,6 +73,7 @@ class JellyAshyWindow(Adw.ApplicationWindow):
         overlay = Gtk.Overlay()
         overlay.add_css_class("jellyashy-backdrop")
         overlay.set_child(self.video)
+        self._video_holder = overlay
         overlay.add_overlay(self.web)
 
         # No separate title bar: a transparent one floats over the page (the
@@ -169,6 +172,7 @@ class JellyAshyWindow(Adw.ApplicationWindow):
 
     def _on_crash(self, _web, _reason) -> None:
         # The page's process died (out of memory): start it again.
+        self._close_pip(show=False)
         self.video.stop()
         self.web.load_uri((WEB_DIR / "index.html").as_uri())
 
@@ -202,6 +206,7 @@ class JellyAshyWindow(Adw.ApplicationWindow):
             self.video.load(load.url, load.start, load.user_agent)
             self._start_status()
         elif cmd == "stop":
+            self._close_pip(show=False)
             if self._casting:
                 self._casting = False
                 self.remotes.stop()
@@ -237,6 +242,36 @@ class JellyAshyWindow(Adw.ApplicationWindow):
             self.remotes.connect(str(arg))
         elif cmd == "castoff":
             self.remotes.disconnect()
+        elif cmd == "pip":
+            texts = bridge.parse_pip(arg)
+            if texts is not None:
+                self._open_pip(texts)
+        elif cmd == "pipoff":
+            self._close_pip(show=True)
+
+    # ---- the floating window ------------------------------------------------
+
+    def _open_pip(self, texts: dict[str, str]) -> None:
+        if self._pip is not None or self._casting or not self.video.active:
+            return
+        if self.is_fullscreen():
+            self.unfullscreen()
+        self._video_holder.set_child(None)
+        self._pip = pip.PipWindow(self.video, texts, pip.x11_display())
+        self._pip.connect("back", lambda *_: self._close_pip(show=True))
+        self._pip.present()
+        self._run(bridge.event_script({"type": "pip", "on": True}))
+
+    def _close_pip(self, show: bool) -> None:
+        window, self._pip = self._pip, None
+        if window is None:
+            return
+        window.release_video()
+        self._video_holder.set_child(self.video)
+        window.destroy()
+        self._run(bridge.event_script({"type": "pip", "on": False}))
+        if show:
+            self.present()
 
     # ---- TVs ----------------------------------------------------------------
 
@@ -348,6 +383,7 @@ class JellyAshyWindow(Adw.ApplicationWindow):
         return True
 
     def _on_close(self, _window) -> bool:
+        self._close_pip(show=False)
         self.remotes.shutdown()
         self._stop_status()
         self._set_inhibit(False)
