@@ -268,9 +268,12 @@ class JellyAshyWindow(Adw.ApplicationWindow):
             return
         window.release_video()
         self._video_holder.set_child(self.video)
+        token = pip.activation_token(window.get_display()) if show else None
         window.destroy()
         self._run(bridge.event_script({"type": "pip", "on": False}))
         if show:
+            if token is not None:
+                self.get_surface().set_startup_id(token)
             self.present()
 
     # ---- TVs ----------------------------------------------------------------

@@ -15,9 +15,9 @@ import warnings
 from typing import ClassVar
 
 import gi
-from gi.repository import Adw, Gdk, GLib, GObject, Gtk
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 
-from . import APP_ID
+from . import APP_ID, APP_NAME
 from .player import VideoView
 
 try:
@@ -78,6 +78,20 @@ def x11_display() -> Gdk.Display | None:
     Gtk.Settings.get_for_display(display).set_property("gtk-icon-theme-name", "Adwaita")
     _x11_display = display
     return display
+
+
+def activation_token(display: Gdk.Display) -> str | None:
+    """A token that brings the app's Wayland window forward, even minimized,
+    after a click or key in this X11 display's window; None on other displays.
+
+    A Wayland window comes forward only with a token from a recent input.
+    Mutter takes an X11 startup notification ID for one: its time is that of
+    the last click or key here.
+    """
+    if GdkX11 is None or not isinstance(display, GdkX11.X11Display):
+        return None
+    app = Gio.AppInfo.create_from_commandline(APP_ID, APP_NAME, Gio.AppInfoCreateFlags.NONE)
+    return display.get_app_launch_context().get_startup_notify_id(app, [])
 
 
 class _ClientMessage(ctypes.Structure):
