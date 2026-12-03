@@ -50,6 +50,9 @@ small server, the best picture and sound the file has.
 - 🌍 **28 languages**, picked from the system.
 - ⌨️🖱️ **Keyboard or mouse** — arrows and Enter like a TV remote, or point
   and click; F11 for full screen.
+- 🪟 **Floating window** — keep watching in a small window above the others
+  (− and + change its size, Esc brings the video back). On a Wayland session
+  it opens through XWayland, the one way a window can stay on top there.
 - 🔒 **Private** — talks only to your Jellyfin server; no accounts, no
   tracking, no ads.
 

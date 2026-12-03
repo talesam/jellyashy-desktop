@@ -167,6 +167,17 @@ html[data-glass="real"] .panel {
 }
 .input::placeholder { color: var(--faint); }
 .input:focus { border-color: var(--accent); }
+.input-box { display: block; position: relative; }
+/* Room for the password's eye. */
+.input-box .input:not(:last-child) { padding-right: 5rem; }
+.input-eye {
+  position: absolute; top: 0.4rem; right: 0.4rem; width: 3.4rem; height: 3.4rem; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); cursor: pointer;
+}
+.input-eye .icon { width: 2.2rem; height: 2.2rem; }
+.input-eye:hover { color: var(--fg); }
+.input-eye:focus { background: var(--fg); color: var(--bg); }
 
 .row {
   display: flex; align-items: center; width: 100%; box-sizing: border-box; min-height: 4.4rem;
@@ -251,7 +262,7 @@ html[data-glass="real"] .panel {
 .continue-card:focus .card-title, .continue-card:focus .card-sub { transform: translateY(0.55rem); }
 .placeholder .poster { background: var(--bg-2); }
 .badge {
-  position: absolute; right: 0.6rem; top: 0.6rem; min-width: 2rem; height: 2rem; padding: 0 0.4rem; box-sizing: border-box;
+  position: absolute; left: 0.6rem; top: 0.6rem; min-width: 2rem; height: 2rem; padding: 0 0.4rem; box-sizing: border-box;
   border-radius: 1rem; display: flex; align-items: center; justify-content: center;
   background: rgba(0, 0, 0, 0.65); color: var(--fg); font-size: 1rem; font-weight: 700;
 }
@@ -330,6 +341,7 @@ html[data-glass="real"] .panel {
   font-size: 1.35rem; line-height: 1.5; color: var(--fg-2); margin-top: 1.1rem; max-height: 4.05rem; overflow: hidden;
   transition: opacity 0.25s;
 }
+.hero-episode { margin: 0.4rem 0 0.8rem; font-size: 1.8rem; font-weight: 700; }
 .hero-actions { position: absolute; left: 4.5rem; top: 35.5rem; display: flex; z-index: 2; transition: opacity 0.25s; }
 .hero-actions .btn { margin-right: 1rem; }
 .empty-hero { height: 30rem; }
@@ -361,6 +373,9 @@ html[data-glass="real"] .panel {
 .person-text { margin-left: 3rem; max-width: 80rem; }
 .person-text h1 { font-size: 3.4rem; margin-bottom: 0.6rem; }
 .person-bio { font-size: 1.3rem; line-height: 1.5; color: var(--fg-2); margin-top: 1rem; max-height: 11.7rem; overflow: hidden; }
+/* In the flow, unlike .hero-actions: here the button sits under the biography. */
+.person-actions { display: flex; margin-top: 1.4rem; }
+.person-actions .btn { margin-right: 1rem; }
 
 /* ---- library grid ------------------------------------------------------------ */
 
@@ -543,6 +558,12 @@ html[data-glass="real"] .sidebar.open .side-panel {
 .kind-rank .rail-empty { height: 23.6rem; }
 .kind-big .rail-empty { height: 42rem; }
 
+/* A card's ⋮ (cardMenu.tsx): always on a phone, on the focused card with a
+   remote (the sign that a long OK has more), under a mouse. */
+.card-more { display: none; position: absolute; right: 0.7rem; top: 0.7rem; z-index: 2; width: 2.6rem; height: 2.6rem; box-sizing: border-box; border-radius: 50%; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.22); border: 0.1rem solid rgba(255, 255, 255, 0.28); color: rgba(255, 255, 255, 0.92); cursor: pointer; }
+.card-more .icon { width: 1.8rem; height: 1.8rem; }
+.card:focus .card-more, html.touch .card-more, html.pointer .card:hover .card-more { display: flex; }
+.card-more:active { background: rgba(255, 255, 255, 0.3); }
 .continue-card { width: 26.25rem; margin-right: 1.6rem; }
 .continue-card .thumb { width: 26.25rem; height: 14.75rem; }
 .rank-card { display: flex; align-items: flex-end; width: 23.5rem; margin-right: 1.2rem; }
@@ -671,6 +692,9 @@ html[data-glass="real"] .sidebar.open .side-panel {
 }
 .skip-btn .icon { margin-right: 0.8rem; }
 .with-panel .skip-btn { bottom: 18rem; }
+.skip-row { display: flex; justify-content: flex-end; margin-bottom: 1.6rem; }
+.skip-row .skip-btn { position: static; }
+.skip-btn:focus { background: #fff; border-color: #fff; color: #111; }
 
 /* Menus over the video: audio & subtitles side by side, speed, episodes. */
 .player-menu-box { position: absolute; right: 4.5rem; bottom: 16rem; max-height: 46rem; padding: 1.4rem; display: flex; background: rgba(15, 17, 24, 0.94); }
@@ -819,7 +843,16 @@ html.touch .hero-info, html.touch .detail-page .hero-info { left: 1.6rem; top: a
 html.touch .hero-title { font-size: 3.2rem; }
 html.touch .hero-logo { height: 6rem; width: 24rem; }
 html.touch .hero-plot { display: none; }
-html.touch .detail-actions { margin: -5.5rem 0 2rem 1.6rem; flex-wrap: wrap; }
+/* As streaming apps on a phone: one wide Play, the rest as icons with a
+   word under them (side by side they wrapped into two cramped rows). */
+html.touch .detail-actions { margin: -5.5rem 1.6rem 2rem; flex-wrap: wrap; }
+html.touch .detail-actions .btn { flex: 1 1 0; flex-direction: column; justify-content: flex-start; height: auto; min-width: 0; margin: 0; padding: 0.6rem 0.2rem; background: transparent; font-size: 1.1rem; font-weight: 500; color: var(--fg-2); white-space: normal; text-align: center; }
+html.touch .detail-actions .btn .icon { margin: 0 0 0.5rem; width: 2.4rem; height: 2.4rem; }
+html.touch .detail-actions .btn.active .icon { color: var(--accent); }
+html.touch .detail-actions .btn.primary { flex: 1 1 100%; flex-direction: row; justify-content: center; height: 4.6rem; margin-bottom: 1.4rem; border-radius: var(--radius-sm); background: var(--fg); color: var(--bg); font-size: 1.5rem; font-weight: 700; }
+html.touch .detail-actions .btn.primary .icon { margin: 0 0.8rem 0 0; }
+html.touch .detail-actions .btn:focus { background: transparent; color: var(--fg-2); }
+html.touch .detail-actions .btn.primary:focus { background: var(--fg); color: var(--bg); }
 
 /* Focus looks of the remote, off for a finger (the press feedback stays). */
 html.touch .btn:focus { background: var(--glass-hi); color: var(--fg); transform: none; }
@@ -883,6 +916,11 @@ html.touch .skip-btn { right: 2rem; bottom: 6rem; }
 html.touch .upnext { right: 1.6rem; bottom: 2rem; left: 1.6rem; }
 html.touch .upnext-thumb { width: 14rem; height: 7.9rem; }
 html.touch .upnext-text { width: auto; flex: 1; }
+/* A phone on its side has the room for the TV's card, at the right: the picture stays in view. */
+@media (orientation: landscape) {
+  html.touch .upnext { left: auto; max-width: 62%; }
+  html.touch .upnext-text { flex: 0 1 auto; }
+}
 html.touch .still, html.touch .player-error { width: calc(100% - 3.2rem); left: 1.6rem; margin-left: 0; }
 
 /* Home carousel, phone held upright: the picture on top, the text and

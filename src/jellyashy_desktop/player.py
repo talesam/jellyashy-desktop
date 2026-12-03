@@ -142,6 +142,8 @@ class VideoView(Gtk.GLArea):
         self._render_pending = False
         self._terminated = False
         self._aspect = "fit"
+        # The video track while the widget moves to another window (unrealize -> realize).
+        self._moved_vid: int | None = None
 
         self._mpv.register_event_callback(self._on_event)
         for prop in ("pause", "paused-for-cache"):
@@ -162,8 +164,13 @@ class VideoView(Gtk.GLArea):
             self._mpv, "opengl", opengl_init_params={"get_proc_address": _PROC_ADDRESS_CB},
         )
         self._ctx.update_cb = self._on_update
+        if self.active and self._moved_vid is not None:
+            self._mpv.vid = self._moved_vid
+        self._moved_vid = None
 
     def _on_unrealize(self, _area) -> None:
+        # Freeing the context turns the video track off: kept for the next one.
+        self._moved_vid = self._mpv.vid if self.active else None
         if self._ctx is not None:
             self.make_current()
             self._ctx.free()

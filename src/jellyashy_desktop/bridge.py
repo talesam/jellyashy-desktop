@@ -48,7 +48,9 @@ SHIM = """
     castScan: function (on) { post({ cmd: "castscan", arg: !!on }); },
     castConnect: function (id) { post({ cmd: "castconnect", arg: String(id) }); },
     castDisconnect: function () { post({ cmd: "castoff" }); },
-    castSubtitle: function () {}
+    castSubtitle: function () {},
+    playerPip: function (json) { post({ cmd: "pip", arg: json }); },
+    playerPipOff: function () { post({ cmd: "pipoff" }); }
   };
   // F toggles full screen, as in video players (F11 is the window's own).
   // Not while typing: a search or a sign-in field takes the letter.
@@ -88,7 +90,10 @@ class Load:
 
 
 COMMANDS = {"exit", "load", "play", "pause", "stop", "seek", "rate", "audio", "aspect", "fullscreen",
-            "castscan", "castconnect", "castoff"}
+            "castscan", "castconnect", "castoff", "pip", "pipoff"}
+
+# The floating window's labels, in the page's language (PipTexts in the web app).
+PIP_TEXTS = ("title", "back", "play", "pause", "back10", "forward10", "bigger", "smaller")
 
 
 def parse_message(text: str) -> Command | None:
@@ -115,6 +120,17 @@ def parse_load(arg: object) -> Load | None:
     except (TypeError, ValueError):
         start = 0.0
     return Load(str(data["url"]), start, str(data.get("userAgent") or ""), data)
+
+
+def parse_pip(arg: object) -> dict[str, str] | None:
+    """playerPip's JSON: every label, as text; None when one is missing."""
+    try:
+        data = json.loads(arg) if isinstance(arg, str) else None
+    except ValueError:
+        return None
+    if not isinstance(data, dict) or not all(isinstance(data.get(k), str) for k in PIP_TEXTS):
+        return None
+    return {k: data[k] for k in PIP_TEXTS}
 
 
 def event_script(event: dict) -> str:
